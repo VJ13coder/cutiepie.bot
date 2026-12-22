@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CutiePie.bot — Made by Veer Jaiswal</title>
+<style>
+  :root {
+    --bg1: #161124;
+    --bg2: #2b1a3d;
+    --card: rgba(39, 28, 56, 0.86);
+    --border: rgba(255, 184, 214, 0.28);
+    --pink: #ff82b2;
+    --pink-light: #ffc7dd;
+    --mint: #8ef6d3;
+    --text: #fff8fc;
+    --muted: #bfa9d1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,130,178,0.22), transparent 45%),
+      radial-gradient(circle at 80% 0%, rgba(216,180,254,0.18), transparent 40%),
+      linear-gradient(180deg, var(--bg2), var(--bg1));
+    color: var(--text);
+    padding: 24px 16px 56px;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; }
+  .hero {
+    text-align: center;
+    padding: 22px 16px 18px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255,130,178,0.14), rgba(216,180,254,0.08));
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.38);
+    margin-bottom: 18px;
+  }
+  .logo-wrap {
+    display: inline-block;
+    filter: drop-shadow(0 0 18px rgba(255,130,178,0.55));
+    animation: float 3.2s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  .hero h1 {
+    margin: 6px 0 4px;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #ffd1e3, #ff82b2, #d8b4fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero .credit { font-size: 15px; font-weight: 600; color: var(--pink-light); }
+  .hero .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(16, 12, 26, 0.55); border: 1px solid var(--border);
+    font-size: 12px; color: var(--pink-light);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b81; }
+  .dot.on { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 18px;
+    margin: 14px 0;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.34);
+    backdrop-filter: blur(10px);
+  }
+  h2 { margin: 0 0 10px; font-size: 16px; color: var(--pink-light); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px; text-align: left; }
+  input, select {
+    width: 100%; padding: 11px 13px; border-radius: 13px;
+    border: 1px solid rgba(255,199,221,0.22);
+    background: rgba(17, 12, 28, 0.88); color: var(--text);
+    font-size: 14px; outline: none;
+  }
+  .code-input { text-align: center; font-family: monospace; font-size: 26px; letter-spacing: 10px; color: var(--mint); font-weight: 700; }
+  .btn {
+    width: 100%; margin-top: 12px; padding: 12px 16px; border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff85b3, #ff5d9e);
+    color: #1a0f22; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255, 93, 158, 0.35);
+  }
+  .btn-soft { background: rgba(255,255,255,0.08); color: var(--text); box-shadow: none; border: 1px solid var(--border); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .expr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .expr-btn {
+    padding: 10px 6px; border-radius: 12px;
+    border: 1px solid rgba(255,199,221,0.18);
+    background: rgba(255,255,255,0.06); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .expr-btn:hover { background: rgba(255,130,178,0.24); border-color: var(--pink); }
+  canvas {
+    display: block; margin: 12px auto; border-radius: 12px;
+    background: #000; border: 2px solid rgba(255,199,221,0.38);
+    width: 256px; height: 128px; image-rendering: pixelated;
+  }
+  .hidden { display: none; }
+  .msg { font-size: 12px; margin-top: 8px; color: var(--mint); min-height: 16px; text-align: center; }
+  .err { color: #ff8fa3; }
+  .agent-pill {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 16px;
+    background: rgba(142, 246, 211, 0.1); border: 1px solid rgba(142, 246, 211, 0.32);
+    margin-bottom: 10px;
+  }
+  footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="logo-wrap">
+      <svg width="116" height="64" viewBox="0 0 116 64">
+        <ellipse cx="58" cy="32" rx="50" ry="13" fill="none" stroke="#ff82b2" stroke-width="3" transform="rotate(-12 58 32)"/>
+        <circle cx="58" cy="32" r="20" fill="#231733" stroke="#fff" stroke-width="2.6"/>
+        <text x="58" y="38" font-size="16" font-family="system-ui, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">VJ</text>
+      </svg>
+    </div>
+    <h1>CutiePie.bot</h1>
+    <div class="credit">Made by Veer Jaiswal</div>
+    <div class="badge"><span class="dot" id="statusDot"></span><span id="statusText">Not Paired</span></div>
+  </section>
+
+  <section class="card" id="pairCard">
+    <h2>Pair Private Agent</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px;">
+      Enter your private 6-digit pairing code and your robot's local IP address to connect.
+    </p>
+    <label for="pairCode">6-Digit Private Code</label>
+    <input id="pairCode" class="code-input" type="password" maxlength="6" placeholder="••••••" inputmode="numeric">
+    <label for="deviceIp">Robot Local IP (e.g. 192.168.43.120)</label>
+    <input id="deviceIp" type="text" placeholder="192.168.x.x">
+    <button class="btn" onclick="pairAgent()">Unlock &amp; Connect Agent</button>
+    <div class="msg" id="pairMsg"></div>
+  </section>
+
+  <div id="dashboard" class="hidden">
+    <section class="card">
+      <div class="agent-pill">
+        <div>
+          <div style="font-size:11px;color:var(--mint);font-weight:700;">● AGENT CONNECTED</div>
+          <div style="font-size:17px;font-weight:800;" id="agentNameLabel">My CutiePie</div>
+        </div>
+        <button class="btn-soft" style="padding:7px 13px;border-radius:10px;font-size:12px;cursor:pointer;" onclick="unpair()">Lock</button>
+      </div>
+      <label for="agentName">Rename Your Agent</label>
+      <div class="row">
+        <input id="agentName" type="text" value="My CutiePie">
+        <button class="btn" style="margin-top:0;" onclick="saveName()">Save Name</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Home Wi-Fi (Primary)</h2>
+      <label for="homeSsid">Home Wi-Fi Name</label>
+      <input id="homeSsid" type="text" placeholder="Your house Wi-Fi name">
+      <label for="homePass">Home Wi-Fi Password</label>
+      <input id="homePass" type="password" placeholder="Password">
+      <button class="btn" onclick="saveWifi('home')">Save Home Wi-Fi</button>
+      <div class="msg" id="homeMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Friend Wi-Fi (Travel)</h2>
+      <label for="friendSsid">Friend / Place Wi-Fi Name</label>
+      <input id="friendSsid" type="text" placeholder="Friend's Wi-Fi name">
+      <label for="friendPass">Friend / Place Wi-Fi Password</label>
+      <input id="friendPass" type="password" placeholder="Password">
+      <label for="city">City (for Weather)</label>
+      <input id="city" type="text" value="Kolkata" placeholder="Kolkata">
+      <button class="btn" onclick="saveWifi('friend')">Save Friend Wi-Fi</button>
+      <div class="msg" id="friendMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Time &amp; Timezone</h2>
+      <div class="row">
+        <div>
+          <label for="tz">Timezone</label>
+          <select id="tz">
+            <option value="19800" selected>IST (UTC+5:30) Kolkata</option>
+            <option value="0">UTC (UTC+0:00)</option>
+            <option value="14400">GST (UTC+4:00) Dubai</option>
+            <option value="28800">SGT (UTC+8:00) Singapore</option>
+            <option value="-18000">EST (UTC-5:00) New York</option>
+            <option value="-28800">PST (UTC-8:00) Los Angeles</option>
+          </select>
+        </div>
+        <div>
+          <label for="fmt">Clock Format</label>
+          <select id="fmt">
+            <option value="12">12-Hour (AM/PM)</option>
+            <option value="24">24-Hour</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="saveTime()">Apply Time Settings</button>
+      <div class="msg" id="timeMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Test Expressions (14)</h2>
+      <div class="expr-grid" id="exprGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Image Pixelator &rarr; OLED</h2>
+      <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp">
+      <label for="thr">Contrast Threshold</label>
+      <input type="range" id="thr" min="20" max="235" value="128">
+      <canvas id="cv" width="128" height="64"></canvas>
+      <button class="btn" onclick="sendWallpaper()">Send to CutiePie OLED</button>
+      <div class="msg" id="imgMsg"></div>
+    </section>
+  </div>
+
+  <footer>CutiePie.bot &bull; Private Companion Hub &bull; Made by Veer Jaiswal</footer>
+</div>
+
+<script>
+let baseUrl = "";
+let activeCode = "";
+const exprs = ["Cute","Happy","Hearts","Wink","Blush","Sleepy","Cry","Angry","Shocked","Starry","Cool","Dizzy","Cyber","Neko"];
+
+const grid = document.getElementById("exprGrid");
+exprs.forEach((name, i) => {
+  const b = document.createElement("button");
+  b.className = "expr-btn";
+  b.textContent = name;
+  b.onclick = () => sendCmd(`/expr?id=${i}&code=${encodeURIComponent(activeCode)}`, "timeMsg");
+  grid.appendChild(b);
+});
+
+function setConnectedUI(name) {
+  document.getElementById("pairCard").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("statusDot").classList.add("on");
+  document.getElementById("statusText").textContent = "Connected: " + name;
+  document.getElementById("agentNameLabel").textContent = name;
+  document.getElementById("agentName").value = name;
+}
+
+function pairAgent() {
+  const code = document.getElementById("pairCode").value.trim();
+  const ip = document.getElementById("deviceIp").value.trim();
+  const msg = document.getElementById("pairMsg");
+  if (code.length !== 6) {
+    msg.className = "msg err";
+    msg.textContent = "Please enter your 6-digit pairing code.";
+    return;
+  }
+  activeCode = code;
+  baseUrl = ip ? (ip.startsWith("http") ? ip : `http://${ip}`) : "";
+  const savedName = localStorage.getItem("cp_name") || "My CutiePie";
+  localStorage.setItem("cp_paired", "1");
+  localStorage.setItem("cp_ip", baseUrl);
+  localStorage.setItem("cp_code", activeCode);
+  msg.className = "msg";
+  msg.textContent = "";
+  setConnectedUI(savedName);
+}
+
+function unpair() {
+  localStorage.removeItem("cp_paired");
+  localStorage.removeItem("cp_code");
+  activeCode = "";
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("pairCard").classList.remove("hidden");
+  document.getElementById("statusDot").classList.remove("on");
+  document.getElementById("statusText").textContent = "Not Paired";
+}
+
+function saveName() {
+  const n = document.getElementById("agentName").value.trim() || "My CutiePie";
+  localStorage.setItem("cp_name", n);
+  document.getElementById("agentNameLabel").textContent = n;
+  document.getElementById("statusText").textContent = "Connected: " + n;
+}
+
+function sendCmd(path, msgId) {
+  if (!baseUrl) {
+    if (msgId) document.getElementById(msgId).textContent = "Saved in browser (add Robot IP to send live).";
+    return;
+  }
+  fetch(baseUrl + path).then(r => {
+    if (r.status === 403) {
+      if (msgId) document.getElementById(msgId).textContent = "Wrong pairing code rejected by robot.";
+      return;
+    }
+    if (msgId) document.getElementById(msgId).textContent = "Updated on CutiePie!";
+  }).catch(() => {
+    if (msgId) document.getElementById(msgId).textContent = "Could not reach robot IP on this Wi-Fi.";
+  });
+}
+
+function saveWifi(slot) {
+  const ssid = encodeURIComponent(document.getElementById(slot === "home" ? "homeSsid" : "friendSsid").value.trim());
+  const pass = encodeURIComponent(document.getElementById(slot === "home" ? "homePass" : "friendPass").value);
+  const city = encodeURIComponent(document.getElementById("city").value.trim() || "Kolkata");
+  const msgId = slot === "home" ? "homeMsg" : "friendMsg";
+  sendCmd(`/savewifi?code=${encodeURIComponent(activeCode)}&slot=${slot}&s=${ssid}&p=${pass}&c=${city}`, msgId);
+}
+
+function saveTime() {
+  const tz = document.getElementById("tz").value;
+  const f = document.getElementById("fmt").value;
+  sendCmd(`/settz?code=${encodeURIComponent(activeCode)}&offset=${tz}&h24=${f === "24" ? 1 : 0}`, "timeMsg");
+}
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let srcImg = null;
+document.getElementById("imgFile").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => { srcImg = img; renderImg(); };
+  img.src = URL.createObjectURL(file);
+};
+document.getElementById("thr").oninput = renderImg;
+function renderImg() {
+  if (!srcImg) return;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 128, 64);
+  const s = Math.max(128 / srcImg.width, 64 / srcImg.height);
+  const w = srcImg.width * s, h = srcImg.height * s;
+  ctx.drawImage(srcImg, (128 - w) / 2, (64 - h) / 2, w, h);
+  const id = ctx.getImageData(0, 0, 128, 64), d = id.data;
+  const t = +document.getElementById("thr").value;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const v = g > t ? 255 : 0;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+}
+function sendWallpaper() {
+  const d = ctx.getImageData(0, 0, 128, 64).data;
+  const out = new Uint8Array(1024);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 128; x++) {
+      if (d[(y * 128 + x) * 4] > 127) out[y * 16 + (x >> 3)] |= (0x80 >> (x & 7));
+    }
+  }
+  if (!baseUrl) {
+    document.getElementById("imgMsg").textContent = "Preview ready! Enter Robot IP to send.";
+    return;
+  }
+  fetch(`${baseUrl}/wallpaper?code=${encodeURIComponent(activeCode)}`, { method: "POST", body: out })
+    .then(r => {
+      document.getElementById("imgMsg").textContent = r.status === 403 ? "Wrong pairing code." : "Sent to CutiePie OLED!";
+    })
+    .catch(() => document.getElementById("imgMsg").textContent = "Could not reach robot IP.");
+}
+
+if (localStorage.getItem("cp_paired") === "1") {
+  baseUrl = localStorage.getItem("cp_ip") || "";
+  activeCode = localStorage.getItem("cp_code") || "";
+  setConnectedUI(localStorage.getItem("cp_name") || "My CutiePie");
+}
+</script>
+</body>
+</html>
