@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CutiePie.bot — Made by Veer Jaiswal</title>
+<style>
+  :root {
+    --bg1: #161124; --bg2: #2b1a3d;
+    --card: rgba(39, 28, 56, 0.86);
+    --border: rgba(255, 184, 214, 0.28);
+    --pink: #ff82b2; --pink-light: #ffc7dd;
+    --mint: #8ef6d3; --text: #fff8fc; --muted: #bfa9d1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,130,178,0.22), transparent 45%),
+      radial-gradient(circle at 80% 0%, rgba(216,180,254,0.18), transparent 40%),
+      linear-gradient(180deg, var(--bg2), var(--bg1));
+    color: var(--text); padding: 24px 16px 56px;
+  }
+  .wrap { max-width: 540px; margin: 0 auto; }
+  .hero {
+    text-align: center; padding: 22px 16px 18px; border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255,130,178,0.14), rgba(216,180,254,0.08));
+    border: 1px solid var(--border); box-shadow: 0 18px 42px rgba(0,0,0,0.38);
+    margin-bottom: 18px;
+  }
+  .logo-wrap { display: inline-block; filter: drop-shadow(0 0 18px rgba(255,130,178,0.55)); animation: float 3.2s ease-in-out infinite; }
+  @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+  .hero h1 {
+    margin: 6px 0 4px; font-size: 40px; font-weight: 800; letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #ffd1e3, #ff82b2, #d8b4fe);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero .credit { font-size: 15px; font-weight: 600; color: var(--pink-light); }
+  .hero .badge {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(16, 12, 26, 0.55); border: 1px solid var(--border);
+    font-size: 12px; color: var(--pink-light);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b81; }
+  .dot.on { background: var(--mint); box-shadow: 0 0 10px var(--mint); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 18px; margin: 14px 0;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.34); backdrop-filter: blur(10px);
+  }
+  h2 { margin: 0 0 10px; font-size: 16px; color: var(--pink-light); }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px; text-align: left; }
+  input, select {
+    width: 100%; padding: 11px 13px; border-radius: 13px;
+    border: 1px solid rgba(255,199,221,0.22);
+    background: rgba(17, 12, 28, 0.88); color: var(--text); font-size: 14px; outline: none;
+  }
+  .btn {
+    width: 100%; margin-top: 12px; padding: 12px 16px; border: 0; border-radius: 14px;
+    background: linear-gradient(135deg, #ff85b3, #ff5d9e);
+    color: #1a0f22; font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255, 93, 158, 0.35);
+  }
+  .btn-mint {
+    background: linear-gradient(135deg, #8ef6d3, #4ad9b0);
+    color: #0e1e1a; box-shadow: 0 6px 18px rgba(142, 246, 211, 0.25);
+  }
+  .btn-soft { background: rgba(255,255,255,0.08); color: var(--text); box-shadow: none; border: 1px solid var(--border); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .expr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .expr-btn {
+    padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,199,221,0.18);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .expr-btn:hover, .expr-btn.active { background: rgba(255,130,178,0.28); border-color: var(--pink); }
+  canvas {
+    display: block; margin: 12px auto; border-radius: 12px;
+    background: #000; border: 2px solid rgba(255,199,221,0.38);
+    width: 256px; height: 128px; image-rendering: pixelated;
+  }
+  .hidden { display: none; }
+  .msg { font-size: 12px; margin-top: 8px; color: var(--mint); min-height: 16px; text-align: center; }
+  .err { color: #ff8fa3; }
+  footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="logo-wrap">
+      <svg width="116" height="64" viewBox="0 0 116 64">
+        <ellipse cx="58" cy="32" rx="50" ry="13" fill="none" stroke="#ff82b2" stroke-width="3" transform="rotate(-12 58 32)"/>
+        <circle cx="58" cy="32" r="20" fill="#231733" stroke="#fff" stroke-width="2.6"/>
+        <text x="58" y="38" font-size="16" font-family="system-ui, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">VJ</text>
+      </svg>
+    </div>
+    <h1>CutiePie.bot</h1>
+    <div class="credit">Made by Veer Jaiswal</div>
+    <div class="badge"><span class="dot" id="statusDot"></span><span id="statusText">Not Logged In</span></div>
+  </section>
+
+  <!-- Step 1: Web PIN Unlock + Bluetooth Connect -->
+  <section class="card" id="loginCard">
+    <h2>Login &amp; Connect CutiePie</h2>
+    <label for="pinInput">Web PIN</label>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter your 6-digit PIN">
+    <button class="btn" onclick="unlockAndConnect()">Connect cutiepie.bot &amp; Login</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <!-- Step 2: Unlocked Dashboard -->
+  <div id="dashboard" class="hidden">
+    <section class="card">
+      <h2>Bluetooth Connection (BLE)</h2>
+      <div class="row">
+        <button class="btn" style="margin-top:4px;" onclick="connectBLE()">Connect cutiepie.bot</button>
+        <button class="btn btn-soft" style="margin-top:4px;" onclick="disconnectBLE()">Disconnect</button>
+      </div>
+      <div class="msg" id="bleMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Home Wi-Fi (Time &amp; Weather)</h2>
+      <label for="homeSsid">Home Wi-Fi Name</label>
+      <input id="homeSsid" type="text" placeholder="Your home Wi-Fi name" oninput="saveDraft()">
+      <label for="homePass">Home Wi-Fi Password</label>
+      <input id="homePass" type="password" placeholder="Password" oninput="saveDraft()">
+    </section>
+
+    <section class="card">
+      <h2>Friend Wi-Fi (Travel)</h2>
+      <label for="friendSsid">Friend / Place Wi-Fi Name</label>
+      <input id="friendSsid" type="text" placeholder="Friend's Wi-Fi name" oninput="saveDraft()">
+      <label for="friendPass">Friend / Place Wi-Fi Password</label>
+      <input id="friendPass" type="password" placeholder="Password" oninput="saveDraft()">
+      <label for="city">City (for Weather)</label>
+      <input id="city" type="text" value="Kolkata" placeholder="Kolkata" oninput="saveDraft()">
+    </section>
+
+    <section class="card">
+      <h2>Time &amp; Timezone</h2>
+      <div class="row">
+        <div>
+          <label for="tz">Timezone</label>
+          <select id="tz" onchange="saveDraft()">
+            <option value="19800" selected>IST (UTC+5:30) Kolkata</option>
+            <option value="0">UTC (UTC+0:00)</option>
+            <option value="14400">GST (UTC+4:00) Dubai</option>
+            <option value="28800">SGT (UTC+8:00) Singapore</option>
+            <option value="-18000">EST (UTC-5:00) New York</option>
+            <option value="-28800">PST (UTC-8:00) Los Angeles</option>
+          </select>
+        </div>
+        <div>
+          <label for="fmt">Clock Format</label>
+          <select id="fmt" onchange="saveDraft()">
+            <option value="12">12-Hour (AM/PM)</option>
+            <option value="24">24-Hour</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Default Expression (14)</h2>
+      <div class="expr-grid" id="exprGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>OLED Wallpaper (Image Pixelator)</h2>
+      <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp">
+      <label for="thr">Contrast Threshold</label>
+      <input type="range" id="thr" min="20" max="235" value="128">
+      <canvas id="cv" width="128" height="64"></canvas>
+      <button class="btn btn-soft" onclick="sendWallpaperOnly()">Flash Wallpaper Only</button>
+      <div class="msg" id="imgMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Flash Configuration</h2>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;">
+        Changes above are saved in your browser. Tap below to flash them over Bluetooth to <b>CutiePie</b>.
+      </p>
+      <button class="btn btn-mint" onclick="flashAll()">Flash Configuration</button>
+      <button class="btn btn-soft" onclick="sendReset()">Restart CutiePie</button>
+      <button class="btn btn-soft" onclick="forgetPin()">Forget Saved PIN</button>
+      <div class="msg" id="flashMsg"></div>
+    </section>
+  </div>
+
+  <footer>CutiePie.bot &bull; BLE Companion Hub &bull; Made by Veer Jaiswal</footer>
+</div>
+
+<script>
+const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+const CMD_UUID     = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+const IMG_UUID     = "8f9b2c10-4b7d-4e92-a31f-0c5e6d7a8b90";
+const CORRECT_PIN  = "652013";
+
+let bleDevice = null, cmdChar = null, imgChar = null;
+let selectedExpr = null, hasImage = false;
+
+const exprs = ["Cute","Happy","Hearts","Wink","Blush","Sleepy","Cry","Angry","Shocked","Starry","Cool","Dizzy","Cyber","Neko"];
+const grid = document.getElementById("exprGrid");
+exprs.forEach((name, i) => {
+  const b = document.createElement("button");
+  b.className = "expr-btn";
+  b.textContent = name;
+  b.onclick = () => {
+    selectedExpr = i;
+    document.querySelectorAll(".expr-btn").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    saveDraft();
+  };
+  grid.appendChild(b);
+});
+
+function showDashboard() {
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("statusDot").classList.add("on");
+  document.getElementById("statusText").textContent = "Logged In";
+}
+
+function saveDraft() {
+  localStorage.setItem("cp_draft", JSON.stringify({
+    homeSsid: document.getElementById("homeSsid").value,
+    homePass: document.getElementById("homePass").value,
+    friendSsid: document.getElementById("friendSsid").value,
+    friendPass: document.getElementById("friendPass").value,
+    city: document.getElementById("city").value,
+    tz: document.getElementById("tz").value,
+    fmt: document.getElementById("fmt").value,
+    expr: selectedExpr
+  }));
+}
+
+(function init() {
+  const savedPin = localStorage.getItem("cp_pin");
+  if (savedPin === CORRECT_PIN) {
+    document.getElementById("pinInput").value = savedPin;
+    showDashboard();
+  }
+  try {
+    const raw = localStorage.getItem("cp_draft");
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.homeSsid) document.getElementById("homeSsid").value = d.homeSsid;
+    if (d.homePass) document.getElementById("homePass").value = d.homePass;
+    if (d.friendSsid) document.getElementById("friendSsid").value = d.friendSsid;
+    if (d.friendPass) document.getElementById("friendPass").value = d.friendPass;
+    if (d.city) document.getElementById("city").value = d.city;
+    if (d.tz) document.getElementById("tz").value = d.tz;
+    if (d.fmt) document.getElementById("fmt").value = d.fmt;
+    if (d.expr !== null && d.expr !== undefined) {
+      selectedExpr = d.expr;
+      const btns = document.querySelectorAll(".expr-btn");
+      if (btns[d.expr]) btns[d.expr].classList.add("active");
+    }
+  } catch (e) {}
+})();
+
+async function unlockAndConnect() {
+  const pin = document.getElementById("pinInput").value.trim();
+  const msg = document.getElementById("loginMsg");
+  if (pin !== CORRECT_PIN) {
+    msg.className = "msg err";
+    msg.textContent = "Wrong PIN. Please try again.";
+    return;
+  }
+  localStorage.setItem("cp_pin", pin);
+  showDashboard();
+  await connectBLE();
+}
+
+function forgetPin() {
+  localStorage.removeItem("cp_pin");
+  disconnectBLE();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginCard").classList.remove("hidden");
+  document.getElementById("statusDot").classList.remove("on");
+  document.getElementById("statusText").textContent = "Not Logged In";
+}
+
+async function connectBLE() {
+  const msg = document.getElementById("bleMsg");
+  if (!navigator.bluetooth) {
+    if (msg) { msg.className = "msg err"; msg.textContent = "Web Bluetooth requires Chrome or Edge."; }
+    return;
+  }
+  try {
+    if (msg) { msg.className = "msg"; msg.textContent = "Searching for cutiepie.bot..."; }
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "cutiepie.bot" }],
+      optionalServices: [SERVICE_UUID]
+    });
+    bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    cmdChar = await service.getCharacteristic(CMD_UUID);
+    imgChar = await service.getCharacteristic(IMG_UUID);
+
+    document.getElementById("statusDot").classList.add("on");
+    document.getElementById("statusText").textContent = "Connected & Logged In";
+    await writeCmd(`LOGIN:${CORRECT_PIN}`);
+    if (msg) { msg.className = "msg"; msg.textContent = "Connected! CutiePie shows Logged in."; }
+  } catch (e) {
+    if (msg) { msg.className = "msg err"; msg.textContent = "Connection canceled or failed."; }
+  }
+}
+
+function onDisconnected() {
+  document.getElementById("statusText").textContent = "Logged In (BLE Disconnected)";
+  cmdChar = null; imgChar = null;
+}
+
+function disconnectBLE() {
+  if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+  else onDisconnected();
+}
+
+async function writeCmd(text) {
+  await cmdChar.writeValue(new TextEncoder().encode(text));
+  await new Promise(r => setTimeout(r, 80));
+}
+
+async function flashAll() {
+  const el = document.getElementById("flashMsg");
+  if (!cmdChar) {
+    el.className = "msg err";
+    el.textContent = "Connect cutiepie.bot first";
+    return;
+  }
+  try {
+    el.className = "msg";
+    el.textContent = "Flashing over Bluetooth...";
+    await writeCmd("UPDATE:START");
+
+    const city = document.getElementById("city").value.trim() || "Kolkata";
+    const hSsid = document.getElementById("homeSsid").value.trim();
+    const hPass = document.getElementById("homePass").value;
+    const fSsid = document.getElementById("friendSsid").value.trim();
+    const fPass = document.getElementById("friendPass").value;
+
+    if (hSsid) await writeCmd(`WIFI:home|${hSsid}|${hPass}|${city}`);
+    if (fSsid) await writeCmd(`WIFI:friend|${fSsid}|${fPass}|${city}`);
+
+    const tz = document.getElementById("tz").value;
+    const h24 = document.getElementById("fmt").value === "24" ? 1 : 0;
+    await writeCmd(`TZ:${tz}|${h24}`);
+
+    if (selectedExpr !== null) await writeCmd(`EXPR:${selectedExpr}`);
+    if (hasImage) await sendWallpaperBytes();
+
+    el.textContent = "Configuration flashed to CutiePie!";
+  } catch (e) {
+    el.className = "msg err";
+    el.textContent = "Flash failed. Check BLE connection.";
+  }
+}
+
+async function sendReset() {
+  const el = document.getElementById("flashMsg");
+  if (!cmdChar) { el.className = "msg err"; el.textContent = "Connect cutiepie.bot first"; return; }
+  await writeCmd("RESET");
+  el.className = "msg";
+  el.textContent = "Restart command sent!";
+}
+
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let srcImg = null;
+document.getElementById("imgFile").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image();
+  img.onload = () => { srcImg = img; hasImage = true; renderImg(); };
+  img.src = URL.createObjectURL(file);
+};
+document.getElementById("thr").oninput = renderImg;
+function renderImg() {
+  if (!srcImg) return;
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 128, 64);
+  const s = Math.max(128 / srcImg.width, 64 / srcImg.height);
+  const w = srcImg.width * s, h = srcImg.height * s;
+  ctx.drawImage(srcImg, (128 - w) / 2, (64 - h) / 2, w, h);
+  const id = ctx.getImageData(0, 0, 128, 64), d = id.data;
+  const t = +document.getElementById("thr").value;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const v = g > t ? 255 : 0;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+async function sendWallpaperBytes() {
+  const d = ctx.getImageData(0, 0, 128, 64).data;
+  const out = new Uint8Array(1024);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 128; x++) {
+      if (d[(y * 128 + x) * 4] > 127) out[y * 16 + (x >> 3)] |= (0x80 >> (x & 7));
+    }
+  }
+  await writeCmd("IMG:START");
+  const chunkSize = 128;
+  for (let i = 0; i < out.length; i += chunkSize) {
+    await imgChar.writeValue(out.slice(i, i + chunkSize));
+    await new Promise(r => setTimeout(r, 40));
+  }
+}
+
+async function sendWallpaperOnly() {
+  const el = document.getElementById("imgMsg");
+  if (!imgChar) { el.className = "msg err"; el.textContent = "Connect cutiepie.bot first"; return; }
+  if (!hasImage) { el.className = "msg err"; el.textContent = "Choose an image first."; return; }
+  try {
+    el.className = "msg";
+    el.textContent = "Flashing wallpaper...";
+    await sendWallpaperBytes();
+    el.textContent = "Wallpaper sent to CutiePie OLED!";
+  } catch (e) {
+    el.className = "msg err";
+    el.textContent = "Failed to send wallpaper.";
+  }
+}
+</script>
+</body>
+</html>
